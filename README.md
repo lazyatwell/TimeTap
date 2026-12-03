@@ -53,3 +53,14 @@ Web 测试使用本机安装的 Chrome、Edge 或 Chromium。静态包输出到 
 adb devices
 nsh run --target android
 ```
+
+生成可覆盖安装的 APK 时，使用与已安装版本相同的签名。以下命令为 ARM64 真机打包并保留已有应用数据。
+
+```powershell
+nsh package --target android --abi arm64-v8a -o .nsh/out/android
+adb install -r .nsh/out/android/TimeTap.apk
+```
+
+Android 将每次确认的签到和签退写入应用私有存储。「设置 → 数据备份 → 下载」打开系统文件选择器，可保存到下载目录；「导入」读取选中的备份，预览后合并。保存和选取文件使用系统授予的单文件权限。
+
+项目已附带 Android 保存文件所需的 `android/backup/timetap-backup.aar`。修改其 Java 源码时，在配置好 JDK 17 和 Android SDK 35 后，从 [NSH v0.8.0](https://github.com/longbridge/nsh/releases/tag/v0.8.0) 的 `nsh-embed-android.zip` 取出 `nsh.aar`，运行 `python android/backup/build.py <nsh.aar 的路径>` 重新生成。

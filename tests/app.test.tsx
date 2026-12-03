@@ -6,6 +6,18 @@ const dayKey = "timetap.v1.day.";
 const clock = { time: new Date(2026, 11, 3, 9, 23) };
 const options = { clock, locale: "zh-CN" };
 
+test("mobile pages use the space above the bottom tabs and the wide desktop keeps its title", async () => {
+  const app = await open(entry, { ...options, width: 390, height: 844 });
+  for (const tab of ["打卡", "统计", "设置"]) {
+    await app.press("label:" + tab);
+    expect(app.shows("text:TimeTap")).toBe(false);
+  }
+  expect(app.shows("label:下载")).toBe(true);
+  expect(app.shows("label:导入")).toBe(true);
+  const desktop = await open(entry, { ...options, platform: "windows", width: 1000, height: 780 });
+  await desktop.waitFor("text:TimeTap");
+});
+
 async function pickDigit(app: App, column: "hour" | "minute", digits: string) {
   const wheel = "id:" + column + "-wheel";
   await app.press(wheel + " >> text:" + digits);
@@ -416,6 +428,19 @@ test("the records scroll independently from the date and action", async () => {
   await app.waitFor("text:/00:00.*00:10/");
   expect(app.layout("id:punch")).toEqual(button);
   expect(app.layout("id:choose-day")).toEqual(date);
+});
+
+test("a short landscape screen keeps the clock and a scrollable list of complete records side by side", async () => {
+  const rows = Array.from({ length: 16 }, (_, i) => ({ id: i + 1, start: i * 30, end: i * 30 + 10 }));
+  const app = await open(entry, { ...options, width: 780, height: 360, storage: { [dayKey + day]: JSON.stringify(rows) } });
+  await app.waitFor("id:records");
+  const dial = app.layout("id:day-dial")!;
+  const list = app.layout("id:records")!;
+  expect(list.x >= dial.x + dial.width - 1).toBe(true);
+  expect(list.height >= 114).toBe(true);
+  await app.scroll("id:records", 1500);
+  await app.waitFor("text:/00:00.*00:10/");
+  expect(app.layout("id:day-dial")).toEqual(dial);
 });
 
 test("a confirmation crossing midnight is saved to the day shown in the dialog", async () => {

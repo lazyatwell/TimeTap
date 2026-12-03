@@ -1,14 +1,14 @@
 import { computed, fontScale, Text, View, windowSize, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
 import { clockTime, dayHeading, pad } from "../time";
-import { Action, narrow, shortScreen } from "./Controls";
+import { Action, narrow, shortLandscape, shortScreen } from "./Controls";
 import { Icon } from "./Icon";
 
 export function DayClock(props: {
   day: string; now: Date | null; motion: ViewStyle | undefined;
   previous: string | null; next: string | null; onPick: (day: string) => void; onCalendar: () => void;
 }) {
-  const compact = () => windowSize().width < 370;
+  const compact = () => windowSize().width < 370 || (shortLandscape() && narrow());
   const today = () => props.now !== null;
   const heading = computed(() => dayHeading(props.day));
   const dateLabel = () => heading().date + "  " + heading().weekday;

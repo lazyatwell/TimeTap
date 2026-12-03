@@ -56,8 +56,8 @@ export function exportFile(data: BackupData, date = new Date()) {
 
 export function parseBackup(text: string): BackupData {
   let input: unknown;
-  try { input = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { throw new Error("文件内容不是有效的 JSON。"); }
-  if (!object(input) || input.format !== "TimeTap") throw new Error("请选择 TimeTap 导出的 JSON 备份。");
+  try { input = JSON.parse(text.replace(/^\uFEFF/, "")); } catch { throw new Error("无法解析文件，请选择有效的 TimeTap 备份。"); }
+  if (!object(input) || input.format !== "TimeTap") throw new Error("请选择 TimeTap 导出的备份文件。");
   if (input.version !== 1) throw new Error("当前版本无法读取这个备份版本。");
   if (!object(input.days) || !object(input.labels) || typeof input.labels.checkIn !== "string" || !input.labels.checkIn.trim()
     || typeof input.labels.checkOut !== "string" || !input.labels.checkOut.trim()

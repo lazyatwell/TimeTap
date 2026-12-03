@@ -1,6 +1,6 @@
 import { computed, Text, View, windowSize } from "nsh";
 import { duration, monthIndex, type DateRange, type ReportMonths } from "../time";
-import { PageHeading, shortScreen } from "../ui/Controls";
+import { PageHeading, shortLandscape, shortScreen } from "../ui/Controls";
 import { DateControl, RangeShortcuts } from "../ui/DateControl";
 import { Icon } from "../ui/Icon";
 import { MonthList } from "../ui/MonthList";
@@ -19,18 +19,17 @@ export function Statistics(props: {
   range: DateRange; filter: DateRange | ReportMonths; today: string; totals: Record<string, number>;
   onRange: (range: DateRange | ReportMonths) => void; onPick: (day: string) => void;
 }) {
-  const landscape = () => windowSize().width >= 480 && windowSize().height < 520 && windowSize().width > windowSize().height;
-  const sideBySide = () => windowSize().width >= 740 && !landscape();
+  const sideBySide = () => windowSize().width >= 740 && !shortLandscape();
   const total = computed(() => Object.entries(props.totals).reduce((sum, [day, minutes]) =>
     day >= props.range.start && day <= props.range.end ? sum + minutes : sum, 0));
-  return <View class={`flex-1 min-h-0 ${landscape() ? "flex-row gap-2" : shortScreen() ? "gap-2" : "gap-4"}`}>
-    <View class={`${shortScreen() ? "gap-2" : "gap-4"} ${landscape() ? "w-[46%] min-w-[228px] max-w-[360px]" : ""}`}>
-      <PageHeading title="工时统计"><If when={landscape()}><ReportTotal compact minutes={total()} /></If></PageHeading>
+  return <View class={`flex-1 min-h-0 ${shortLandscape() ? "flex-row gap-2" : shortScreen() ? "gap-2" : "gap-4"}`}>
+    <View class={`${shortScreen() ? "gap-2" : "gap-4"} ${shortLandscape() ? "w-[46%] min-w-[228px] max-w-[360px]" : ""}`}>
+      <PageHeading title="工时统计"><If when={shortLandscape()}><ReportTotal compact minutes={total()} /></If></PageHeading>
       <View class={`rounded-[18px] border border-border bg-card ${shortScreen() ? "p-2 gap-2" : "p-3 gap-3"} ${sideBySide() ? "flex-row items-end" : ""}`}>
         <View class={`flex-row gap-2 ${sideBySide() ? "flex-1" : ""}`}>
-          <DateControl label="开始日期" value={props.range.start} compact={landscape()}
+          <DateControl label="开始日期" value={props.range.start} compact={shortLandscape()}
             onChange={start => props.onRange({ start, end: start > props.range.end ? start : props.range.end })} />
-          <DateControl label="结束日期" value={props.range.end} minimum={props.range.start} compact={landscape()}
+          <DateControl label="结束日期" value={props.range.end} minimum={props.range.start} compact={shortLandscape()}
             onChange={end => { if (end >= props.range.start) props.onRange({ start: props.range.start, end }); }} />
         </View>
         <View class={sideBySide() ? "flex-1" : ""}>
@@ -38,10 +37,10 @@ export function Statistics(props: {
         </View>
       </View>
     </View>
-    <View class={`flex-1 min-h-0 min-w-0 rounded-[18px] border border-border bg-card pt-2 overflow-hidden ${landscape() || windowSize().width < 380 ? "px-1" : "px-4"}`}>
+    <View class={`flex-1 min-h-0 min-w-0 rounded-[18px] border border-border bg-card pt-2 overflow-hidden ${shortLandscape() || windowSize().width < 380 ? "px-1" : "px-4"}`}>
       <MonthList first={monthIndex(props.range.start)} last={monthIndex(props.range.end)} start={props.range.start}
         end={props.range.end} today={props.today} totals={props.totals} stats onPick={props.onPick} />
     </View>
-    <If when={!landscape()}><ReportTotal minutes={total()} /></If>
+    <If when={!shortLandscape()}><ReportTotal minutes={total()} /></If>
   </View>;
 }

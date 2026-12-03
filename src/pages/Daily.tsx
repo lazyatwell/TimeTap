@@ -1,7 +1,7 @@
 import { AnimatedValue, computed, List, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 import { actionLabels, deleteSession, savePunch, sessionsFor } from "../store";
 import { adjacentDay, dailyDuration, displayDay, openSession, totalMinutes, type Session } from "../time";
-import { Action, Message, Modal, narrow, PageHeading, shortScreen } from "../ui/Controls";
+import { Action, Message, Modal, narrow, PageHeading, shortLandscape, shortScreen } from "../ui/Controls";
 import { DayClock } from "../ui/DayClock";
 import { Icon } from "../ui/Icon";
 import { RecordRow } from "../ui/RecordRow";
@@ -121,31 +121,33 @@ export function Daily(props: {
     draft.set({ day: props.day, expectedOpen: pending()?.id ?? null, time: now.getHours() * 60 + now.getMinutes(), label: label() });
   };
   const select = (day: string) => { pickDay(day); calendar.set(false); };
-  return <View class={shortScreen() ? "flex-1 min-h-0 gap-2" : "flex-1 min-h-0 gap-4"}>
-    <PageHeading title={props.day < props.today ? "历史打卡" : "每日打卡"}>
-      <If when={!isToday()} else={<View class="min-h-11 shrink flex-row items-center gap-2">
-        <View class={pending() ? "size-2 rounded-full bg-primary" : "size-2 rounded-full bg-muted-foreground"} />
-        <Text style={{ numberOfLines: 1 }} class="shrink text-sm text-muted-foreground">{pending() ? "记录中" : rows().length ? "已" + actionLabels().checkOut : "待" + actionLabels().checkIn}</Text>
-      </View>}>
-        <Action label="回到今天" icon="clock" variant="quiet" onPress={() => pickDay(props.today)} />
-      </If>
-    </PageHeading>
-    <View testID="day-dial" pan={reduceMotion() ? undefined : { x: slide }} panActivation={{ activeOffsetX: 16, failOffsetY: 14 }}
-      onPanEnd={e => {
-        const { x, y } = e.translation;
-        const day = x < 0 ? next() : previous();
-        if (day && !e.cancelled && Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) turn(day);
-        else settle();
-      }}
-      class={`rounded-[18px] border overflow-hidden ${isToday() ? "border-border bg-dial-paper" : "border-dial bg-dial"} ${shortScreen() ? "px-5 py-2 gap-1" : narrow() ? "px-5 py-4 gap-3" : "px-9 py-5 gap-4"}`}>
-      <DayClock day={props.day} now={isToday() ? props.now : null} motion={reduceMotion() ? undefined : animatedFace}
-        previous={previous()} next={next()} onPick={turn} onCalendar={() => calendar.set(true)} />
-      <View class="items-center">
-        <Action label={label()} icon={pending() ? "exit" : "enter"} variant="primary" large hasPopup testID="punch" onPress={start} />
+  return <View class={`flex-1 min-h-0 ${shortLandscape() ? "flex-row gap-2" : shortScreen() ? "gap-2" : "gap-4"}`}>
+    <View class={`${shortScreen() ? "gap-2" : "gap-4"} ${shortLandscape() ? "w-[52%] min-w-0" : ""}`}>
+      <PageHeading title={props.day < props.today ? "历史打卡" : "每日打卡"}>
+        <If when={!isToday()} else={<View class="min-h-11 shrink flex-row items-center gap-2">
+          <View class={pending() ? "size-2 rounded-full bg-primary" : "size-2 rounded-full bg-muted-foreground"} />
+          <Text style={{ numberOfLines: 1 }} class="shrink text-sm text-muted-foreground">{pending() ? "记录中" : rows().length ? "已" + actionLabels().checkOut : "待" + actionLabels().checkIn}</Text>
+        </View>}>
+          <Action label="回到今天" icon="clock" variant="quiet" onPress={() => pickDay(props.today)} />
+        </If>
+      </PageHeading>
+      <View testID="day-dial" pan={reduceMotion() ? undefined : { x: slide }} panActivation={{ activeOffsetX: 16, failOffsetY: 14 }}
+        onPanEnd={e => {
+          const { x, y } = e.translation;
+          const day = x < 0 ? next() : previous();
+          if (day && !e.cancelled && Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) turn(day);
+          else settle();
+        }}
+        class={`rounded-[18px] border overflow-hidden ${isToday() ? "border-border bg-dial-paper" : "border-dial bg-dial"} ${shortLandscape() && narrow() ? "px-2 py-2 gap-1" : shortScreen() ? "px-5 py-2 gap-1" : narrow() ? "px-5 py-4 gap-3" : "px-9 py-5 gap-4"}`}>
+        <DayClock day={props.day} now={isToday() ? props.now : null} motion={reduceMotion() ? undefined : animatedFace}
+          previous={previous()} next={next()} onPick={turn} onCalendar={() => calendar.set(true)} />
+        <View class="items-center">
+          <Action label={label()} icon={pending() ? "exit" : "enter"} variant="primary" large hasPopup testID="punch" onPress={start} />
+        </View>
+        <If when={!shortScreen()}><Timeline rows={rows()} now={isToday() ? nowMinute() : null} motion={reduceMotion() ? undefined : animatedFace} /></If>
       </View>
-      <If when={!shortScreen()}><Timeline rows={rows()} now={isToday() ? nowMinute() : null} motion={reduceMotion() ? undefined : animatedFace} /></If>
     </View>
-    <View testID="day-records" class="flex-1 min-h-0 rounded-[18px] border border-border bg-card overflow-hidden">
+    <View testID="day-records" class="flex-1 min-h-0 min-w-0 rounded-[18px] border border-border bg-card overflow-hidden">
       <View class="flex-row items-center justify-between gap-2 px-4 py-3">
         <Text role="header" accessibilityLevel={2} class="text-lg font-semibold text-foreground">{isToday() ? "今日记录" : "当日记录"}</Text>
         <Text class="text-sm text-muted-foreground">合计 {dailyDuration(totalMinutes(rows()))}</Text>

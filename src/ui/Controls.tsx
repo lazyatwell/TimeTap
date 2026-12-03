@@ -1,9 +1,14 @@
-import { reduceMotion, Text, View, windowSize, type JSX } from "nsh";
+import { platform, reduceMotion, Text, View, windowSize, type JSX } from "nsh";
 import { Button, Dialog, Input, Tab, Tabs } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
 
 export const narrow = () => windowSize().width < 680;
+export const bottomNavigation = () => !platform.desktop || narrow();
 export const shortScreen = () => windowSize().height < 680;
+export const shortLandscape = () => {
+  const { width, height } = windowSize();
+  return width >= 480 && height < 520 && width > height;
+};
 const focus = "focus-visible:ring-2 focus-visible:ring-ring";
 const feedback = () => reduceMotion() ? "" : "transition-colors duration-150";
 
@@ -45,14 +50,14 @@ const sections: { value: Section; title: string; icon: IconName }[] = [
 export function Navigation(props: { current: Section; onChange: (section: Section) => void }) {
   return (
     <Tabs orientation="horizontal" accessibilityLabel="主导航"
-      class={narrow() ? "flex-row w-full px-2" : "flex-row gap-1"}
-      indicatorClass={narrow() ? "top-0 h-[2px] mx-6 bg-primary" : "inset-y-1 rounded-full bg-accent"}>
+      class={bottomNavigation() ? "flex-row w-full px-2" : "flex-row gap-1"}
+      indicatorClass={bottomNavigation() ? "top-0 h-[2px] mx-6 bg-primary" : "inset-y-1 rounded-full bg-accent"}>
       <Each of={sections} key={item => item.value}>{(item) => (
         <Tab selected={props.current === item().value} accessibilityLabel={item().title}
           onPress={() => props.onChange(item().value)}
-          class={`${narrow() ? "flex-1 h-14 gap-0.5" : "h-11 flex-row gap-2 px-4"} items-center justify-center rounded-lg active:opacity-70 ${focus}`}>
-          <Icon name={item().icon} size={narrow() ? 20 : 17} ink={props.current === item().value ? "primary" : "muted-foreground"} />
-          <Text class={`${narrow() ? "text-xs" : "text-sm"} ${props.current === item().value ? "text-primary font-semibold" : "text-muted-foreground"}`}>{item().title}</Text>
+          class={`${bottomNavigation() ? "flex-1 h-14 gap-0.5" : "h-11 flex-row gap-2 px-4"} items-center justify-center rounded-lg active:opacity-70 ${focus}`}>
+          <Icon name={item().icon} size={bottomNavigation() ? 20 : 17} ink={props.current === item().value ? "primary" : "muted-foreground"} />
+          <Text class={`${bottomNavigation() ? "text-xs" : "text-sm"} ${props.current === item().value ? "text-primary font-semibold" : "text-muted-foreground"}`}>{item().title}</Text>
         </Tab>
       )}</Each>
     </Tabs>

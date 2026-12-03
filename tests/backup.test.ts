@@ -17,7 +17,7 @@ test("JSON backups round-trip a leap day, pending sessions, custom labels and th
 
 test("invalid backups are rejected before import", () => {
   const json = JSON.parse(exportFile(data).json);
-  expect(() => parseBackup("{")).toThrow("JSON");
+  expect(() => parseBackup("{")).toThrow("无法解析");
   expect(() => parseBackup("{}")).toThrow("TimeTap");
   expect(() => parseBackup(JSON.stringify({ ...json, version: 2 }))).toThrow("版本");
   expect(() => parseBackup(JSON.stringify({ ...json, theme: "auto" }))).toThrow("格式");

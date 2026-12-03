@@ -1,4 +1,4 @@
-import { batch, cleanup, host, signal, Storage } from "nsh";
+import { batch, cleanup, host, platform, signal, Storage } from "nsh";
 import { exportFile, mergeBackup, type BackupData, type ThemePreference } from "./backup";
 import { defaultLabels, recordTime, type Labels, type Session } from "./time";
 
@@ -86,7 +86,7 @@ export async function loadStore() {
   } catch {
     if (generation !== revision) return;
     ready.set(false);
-    loadError.set("无法读取本机记录，请检查浏览器存储权限后重试。");
+    loadError.set("无法读取本机记录，请重试。");
   }
 }
 
@@ -102,7 +102,8 @@ export function connectStore() {
 let pendingWrite = Promise.resolve();
 function serialize<T>(job: (locked: boolean) => Promise<T>): Promise<T> {
   const write = pendingWrite.then(async () => {
-    const locked = host.available() && await host.call<boolean>("storage.acquireWrite", null, { timeout: 0 }).catch(() => false);
+    const locked = platform.os === "web" && host.available() &&
+      await host.call<boolean>("storage.acquireWrite", null, { timeout: 0 }).catch(() => false);
     try { return await job(locked); }
     finally { if (locked) await host.call("storage.releaseWrite"); }
   });

@@ -2,7 +2,7 @@
   "name": "TimeTap",
   "id": "app.timetap.checkin",
   "version": "0.1.0",
-  "build": 1,
+  "build": 2,
   "icon": {
     "android": {
       "foreground": "assets/launcher/android/foreground.png",
@@ -12,6 +12,7 @@
   },
   "theme": "theme.json",
   "appearance": "light",
+  "android": { "libraries": ["android/backup/timetap-backup.aar"] },
   "web": { "host": "./web/backup-host.js" },
   "capabilities": {
     "picker": true,
