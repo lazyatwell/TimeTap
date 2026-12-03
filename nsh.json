@@ -1,0 +1,20 @@
+{
+  "name": "TimeTap",
+  "id": "app.timetap.checkin",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": {
+    "android": {
+      "foreground": "assets/launcher/android/foreground.png",
+      "background": "#fafafc",
+      "monochrome": "assets/launcher/android/monochrome.png"
+    }
+  },
+  "theme": "theme.json",
+  "appearance": "light",
+  "web": { "host": "./web/backup-host.js" },
+  "capabilities": {
+    "picker": true,
+    "host": ["backup.download", "backup.share", "backup.shareMode", "storage.acquireWrite", "storage.releaseWrite"]
+  }
+}

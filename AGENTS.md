@@ -1,0 +1,3 @@
+- 项目需求在 [features](./features.md), 后续如有变更和修改，继续在该文件下维护，并添加时间标识
+- UI/UX设计参考 [DESIGN](./DESIGN.md)
+- 项目技术框架为 [nsh](https://github.com/longbridge/nsh), 当前版本为 v0.8.0, 后续可能会随新版本升级
